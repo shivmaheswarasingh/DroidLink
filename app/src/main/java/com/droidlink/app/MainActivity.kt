@@ -35,8 +35,10 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun DroidLinkHome() {
-    var showPairDialog by remember { mutableStateOf(false) }
     var pairingCode by remember { mutableStateOf("") }
+    var enteredCode by remember { mutableStateOf("") }
+    var showGeneratedDialog by remember { mutableStateOf(false) }
+    var showResultDialog by remember { mutableStateOf(false) }
 
     MaterialTheme(
         colorScheme = darkColorScheme(
@@ -67,7 +69,7 @@ fun DroidLinkHome() {
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        "Kelola perangkat Android yang telah Anda hubungkan",
+                        "Hubungkan perangkat Android",
                         color = Color.LightGray,
                         fontSize = 13.sp
                     )
@@ -111,7 +113,7 @@ fun DroidLinkHome() {
                             )
 
                             DeviceRow(
-                                "Samsung S26",
+                                "Perangkat Android kedua",
                                 "Belum terhubung",
                                 false
                             )
@@ -124,7 +126,7 @@ fun DroidLinkHome() {
                                         100000,
                                         1000000
                                     ).toString()
-                                    showPairDialog = true
+                                    showGeneratedDialog = true
                                 },
                                 modifier = Modifier.fillMaxWidth(),
                                 colors = ButtonDefaults.buttonColors(
@@ -132,20 +134,82 @@ fun DroidLinkHome() {
                                     contentColor = Navy
                                 )
                             ) {
-                                Text("Hubungkan Perangkat")
+                                Text("Buat Kode Pairing")
                             }
                         }
                     }
                 }
 
                 item {
-                    Text(
-                        "FITUR",
-                        color = Color.LightGray,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold
-                    )
+                    Card(
+                        colors = CardDefaults.cardColors(
+                            containerColor = Panel
+                        ),
+                        shape = RoundedCornerShape(18.dp)
+                    ) {
+                        Column(Modifier.padding(18.dp)) {
+                            Text(
+                                "Masukkan Kode Pairing",
+                                color = Color.White,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 18.sp
+                            )
 
+                            Spacer(Modifier.height(12.dp))
+
+                            OutlinedTextField(
+                                value = enteredCode,
+                                onValueChange = {
+                                    enteredCode = it.filter { char ->
+                                        char.isDigit()
+                                    }.take(6)
+                                },
+                                label = {
+                                    Text("Kode 6 digit")
+                                },
+                                placeholder = {
+                                    Text("Contoh: 123456")
+                                },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedTextColor = Color.White,
+                                    unfocusedTextColor = Color.White,
+                                    focusedBorderColor = Cyan,
+                                    unfocusedBorderColor = Color.Gray,
+                                    focusedLabelColor = Cyan,
+                                    unfocusedLabelColor = Color.LightGray
+                                )
+                            )
+
+                            Spacer(Modifier.height(12.dp))
+
+                            Button(
+                                onClick = {
+                                    showResultDialog = true
+                                },
+                                enabled = enteredCode.length == 6,
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = Cyan,
+                                    contentColor = Navy
+                                )
+                            ) {
+                                Text("Hubungkan")
+                            }
+
+                            Spacer(Modifier.height(8.dp))
+
+                            Text(
+                                "Koneksi jarak jauh memerlukan server.",
+                                color = Color.LightGray,
+                                fontSize = 12.sp
+                            )
+                        }
+                    }
+                }
+
+                item {
                     FeatureCard(
                         "Keamanan perangkat",
                         "Pengaturan keamanan dan izin perangkat",
@@ -161,26 +225,23 @@ fun DroidLinkHome() {
 
                 item {
                     Text(
-                        "Versi prototipe 0.2.0",
+                        "Versi prototipe 0.3.0",
                         color = Color.Gray,
-                        fontSize = 11.sp,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 8.dp)
+                        fontSize = 11.sp
                     )
                 }
             }
         }
 
-        if (showPairDialog) {
+        if (showGeneratedDialog) {
             AlertDialog(
                 onDismissRequest = {
-                    showPairDialog = false
+                    showGeneratedDialog = false
                 },
                 containerColor = Panel,
                 title = {
                     Text(
-                        "Kode Pairing DroidLink",
+                        "Kode Pairing",
                         color = Color.White
                     )
                 },
@@ -198,9 +259,8 @@ fun DroidLinkHome() {
                         Spacer(Modifier.height(12.dp))
 
                         Text(
-                            "Kode ini dibuat secara lokal " +
-                                "untuk tahap prototipe. " +
-                                "Koneksi antar-HP belum aktif.",
+                            "Kode lokal prototipe. " +
+                                "Belum dapat menghubungkan HP melalui internet.",
                             color = Color.LightGray
                         )
                     }
@@ -208,10 +268,43 @@ fun DroidLinkHome() {
                 confirmButton = {
                     TextButton(
                         onClick = {
-                            showPairDialog = false
+                            showGeneratedDialog = false
                         }
                     ) {
                         Text("Tutup", color = Cyan)
+                    }
+                }
+            )
+        }
+
+        if (showResultDialog) {
+            AlertDialog(
+                onDismissRequest = {
+                    showResultDialog = false
+                },
+                containerColor = Panel,
+                title = {
+                    Text(
+                        "Pairing belum aktif",
+                        color = Color.White
+                    )
+                },
+                text = {
+                    Text(
+                        "Kode $enteredCode sudah dimasukkan. " +
+                            "Agar perangkat benar-benar terhubung, " +
+                            "DroidLink perlu backend/server. " +
+                            "Tahap ini belum menghubungkan perangkat.",
+                        color = Color.LightGray
+                    )
+                },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            showResultDialog = false
+                        }
+                    ) {
+                        Text("Mengerti", color = Cyan)
                     }
                 }
             )
