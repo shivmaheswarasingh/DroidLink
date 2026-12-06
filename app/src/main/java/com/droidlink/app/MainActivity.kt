@@ -1,7 +1,7 @@
-
 package com.droidlink.app
 
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -20,19 +20,22 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlin.random.Random
-import android.widget.Toast
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.database.FirebaseDatabase
+import kotlin.random.Random
 
 private val Navy = Color(0xFF101A2C)
 private val Panel = Color(0xFF1B2940)
 private val Cyan = Color(0xFF36C5D8)
+
 private val database by lazy {
-    com.google.firebase.database.FirebaseDatabase
-        .getInstance()
-        .reference
+    FirebaseDatabase.getInstance(
+        "https://droidlink-f375c-default-rtdb.asia-southeast1.firebasedatabase.app"
+    ).reference
 }
+
 class MainActivity : ComponentActivity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -59,11 +62,15 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+
 @Composable
 fun DroidLinkHome() {
+
     val context = androidx.compose.ui.platform.LocalContext.current
+
     var pairingCode by remember { mutableStateOf("") }
     var enteredCode by remember { mutableStateOf("") }
+
     var showGeneratedDialog by remember { mutableStateOf(false) }
     var showResultDialog by remember { mutableStateOf(false) }
 
@@ -74,7 +81,11 @@ fun DroidLinkHome() {
             surface = Panel
         )
     ) {
-        Scaffold(containerColor = Navy) { padding ->
+
+        Scaffold(
+            containerColor = Navy
+        ) { padding ->
+
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
@@ -82,6 +93,8 @@ fun DroidLinkHome() {
                     .padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
+
+                // HEADER
                 item {
                     Text(
                         "DROIDLINK",
@@ -89,12 +102,14 @@ fun DroidLinkHome() {
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold
                     )
+
                     Text(
                         "Device Control",
                         color = Color.White,
                         fontSize = 28.sp,
                         fontWeight = FontWeight.Bold
                     )
+
                     Text(
                         "Hubungkan perangkat Android",
                         color = Color.LightGray,
@@ -102,6 +117,7 @@ fun DroidLinkHome() {
                     )
                 }
 
+                // PERANGKAT SAYA
                 item {
                     Card(
                         colors = CardDefaults.cardColors(
@@ -109,16 +125,23 @@ fun DroidLinkHome() {
                         ),
                         shape = RoundedCornerShape(18.dp)
                     ) {
-                        Column(Modifier.padding(18.dp)) {
+
+                        Column(
+                            Modifier.padding(18.dp)
+                        ) {
+
                             Row(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
+
                                 Icon(
                                     Icons.Default.Devices,
                                     null,
                                     tint = Cyan
                                 )
+
                                 Spacer(Modifier.width(10.dp))
+
                                 Text(
                                     "Perangkat saya",
                                     color = Color.White,
@@ -147,32 +170,56 @@ fun DroidLinkHome() {
 
                             Spacer(Modifier.height(16.dp))
 
+                            // BUAT KODE PAIRING
                             Button(
                                 onClick = {
-    val uid = FirebaseAuth.getInstance().currentUser?.uid
 
-    if (uid != null) {
-        pairingCode = Random.nextInt(
-            100000,
-            1000000
-        ).toString()
+                                    val uid = FirebaseAuth
+                                        .getInstance()
+                                        .currentUser?.uid
 
-        database.child("devices")
-            .child(uid)
-            .child("pairingCode")
-            .setValue(pairingCode)
-            .addOnSuccessListener {
-                showGeneratedDialog = true
-            }
-            .addOnFailureListener {
-                Toast.makeText(
-    context,
-    "Gagal menyimpan kode",
-    Toast.LENGTH_SHORT
-).show()
-            }
-    }
-},
+                                    if (uid == null) {
+
+                                        Toast.makeText(
+                                            context,
+                                            "Firebase belum login. Tunggu sebentar lalu coba lagi.",
+                                            Toast.LENGTH_LONG
+                                        ).show()
+
+                                    } else {
+
+                                        val newCode =
+                                            Random.nextInt(
+                                                100000,
+                                                1000000
+                                            ).toString()
+
+                                        pairingCode = newCode
+
+                                        database.child("devices")
+                                            .child(uid)
+                                            .child("pairingCode")
+                                            .setValue(newCode)
+                                            .addOnSuccessListener {
+
+                                                Toast.makeText(
+                                                    context,
+                                                    "Kode berhasil disimpan",
+                                                    Toast.LENGTH_SHORT
+                                                ).show()
+
+                                                showGeneratedDialog = true
+                                            }
+                                            .addOnFailureListener { error ->
+
+                                                Toast.makeText(
+                                                    context,
+                                                    "Gagal: ${error.message}",
+                                                    Toast.LENGTH_LONG
+                                                ).show()
+                                            }
+                                    }
+                                },
                                 modifier = Modifier.fillMaxWidth(),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = Cyan,
@@ -185,6 +232,7 @@ fun DroidLinkHome() {
                     }
                 }
 
+                // MASUKKAN KODE
                 item {
                     Card(
                         colors = CardDefaults.cardColors(
@@ -192,7 +240,11 @@ fun DroidLinkHome() {
                         ),
                         shape = RoundedCornerShape(18.dp)
                     ) {
-                        Column(Modifier.padding(18.dp)) {
+
+                        Column(
+                            Modifier.padding(18.dp)
+                        ) {
+
                             Text(
                                 "Masukkan Kode Pairing",
                                 color = Color.White,
@@ -205,9 +257,11 @@ fun DroidLinkHome() {
                             OutlinedTextField(
                                 value = enteredCode,
                                 onValueChange = {
-                                    enteredCode = it.filter { char ->
-                                        char.isDigit()
-                                    }.take(6)
+                                    enteredCode = it
+                                        .filter { char ->
+                                            char.isDigit()
+                                        }
+                                        .take(6)
                                 },
                                 label = {
                                     Text("Kode 6 digit")
@@ -230,51 +284,24 @@ fun DroidLinkHome() {
                             Spacer(Modifier.height(12.dp))
 
                             Button(
-    onClick = {
-        val uid = FirebaseAuth.getInstance().currentUser?.uid
-
-        if (uid == null) {
-            Toast.makeText(
-                context,
-                "Firebase belum login. Tunggu sebentar lalu coba lagi.",
-                Toast.LENGTH_LONG
-            ).show()
-        } else {
-            val newCode = Random.nextInt(100000, 1000000).toString()
-            pairingCode = newCode
-
-            database.child("devices")
-                .child(uid)
-                .child("pairingCode")
-                .setValue(newCode)
-                .addOnSuccessListener {
-                    Toast.makeText(
-                        context,
-                        "Kode berhasil disimpan",
-                        Toast.LENGTH_SHORT
-                    ).show()
-
-                    showGeneratedDialog = true
+                                onClick = {
+                                    showResultDialog = true
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = Cyan,
+                                    contentColor = Navy
+                                )
+                            ) {
+                                Text("Hubungkan")
+                            }
+                        }
+                    }
                 }
-                .addOnFailureListener { error ->
-                    Toast.makeText(
-                        context,
-                        "Gagal: ${error.message}",
-                        Toast.LENGTH_LONG
-                    ).show()
-                }
-        }
-    },
-    modifier = Modifier.fillMaxWidth(),
-    colors = ButtonDefaults.buttonColors(
-        containerColor = Cyan,
-        contentColor = Navy
-    )
-) {
-    Text("Buat Kode Pairing")
-}
 
+                // KEAMANAN DAN PENGATURAN
                 item {
+
                     FeatureCard(
                         "Keamanan perangkat",
                         "Pengaturan keamanan dan izin perangkat",
@@ -288,9 +315,10 @@ fun DroidLinkHome() {
                     )
                 }
 
+                // VERSI
                 item {
                     Text(
-                        "Versi prototipe 0.3.0",
+                        "Versi prototipe 0.3.1",
                         color = Color.Gray,
                         fontSize = 11.sp
                     )
@@ -298,7 +326,9 @@ fun DroidLinkHome() {
             }
         }
 
+        // DIALOG KODE
         if (showGeneratedDialog) {
+
             AlertDialog(
                 onDismissRequest = {
                     showGeneratedDialog = false
@@ -314,6 +344,7 @@ fun DroidLinkHome() {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
+
                         Text(
                             pairingCode,
                             color = Cyan,
@@ -324,8 +355,8 @@ fun DroidLinkHome() {
                         Spacer(Modifier.height(12.dp))
 
                         Text(
-                            "Kode lokal prototipe. " +
-                                "Belum dapat menghubungkan HP melalui internet.",
+                            "Kode berhasil disimpan di Firebase. " +
+                                "Pairing antar-HP belum aktif.",
                             color = Color.LightGray
                         )
                     }
@@ -336,13 +367,18 @@ fun DroidLinkHome() {
                             showGeneratedDialog = false
                         }
                     ) {
-                        Text("Tutup", color = Cyan)
+                        Text(
+                            "Tutup",
+                            color = Cyan
+                        )
                     }
                 }
             )
         }
 
+        // DIALOG HUBUNGKAN
         if (showResultDialog) {
+
             AlertDialog(
                 onDismissRequest = {
                     showResultDialog = false
@@ -357,9 +393,8 @@ fun DroidLinkHome() {
                 text = {
                     Text(
                         "Kode $enteredCode sudah dimasukkan. " +
-                            "Agar perangkat benar-benar terhubung, " +
-                            "DroidLink perlu backend/server. " +
-                            "Tahap ini belum menghubungkan perangkat.",
+                            "DroidLink masih memerlukan sistem pairing " +
+                            "antar-perangkat agar HP benar-benar terhubung.",
                         color = Color.LightGray
                     )
                 },
@@ -369,7 +404,10 @@ fun DroidLinkHome() {
                             showResultDialog = false
                         }
                     ) {
-                        Text("Mengerti", color = Cyan)
+                        Text(
+                            "Mengerti",
+                            color = Cyan
+                        )
                     }
                 }
             )
@@ -378,11 +416,17 @@ fun DroidLinkHome() {
 }
 
 @Composable
-fun DeviceRow(name: String, status: String, online: Boolean) {
+fun DeviceRow(
+    name: String,
+    status: String,
+    online: Boolean
+) {
+
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth()
     ) {
+
         Box(
             Modifier
                 .size(42.dp)
@@ -392,6 +436,7 @@ fun DeviceRow(name: String, status: String, online: Boolean) {
                 ),
             contentAlignment = Alignment.Center
         ) {
+
             Icon(
                 Icons.Default.Devices,
                 null,
@@ -401,12 +446,16 @@ fun DeviceRow(name: String, status: String, online: Boolean) {
 
         Spacer(Modifier.width(12.dp))
 
-        Column(Modifier.weight(1f)) {
+        Column(
+            Modifier.weight(1f)
+        ) {
+
             Text(
                 name,
                 color = Color.White,
                 fontWeight = FontWeight.SemiBold
             )
+
             Text(
                 status,
                 color = Color.LightGray,
@@ -429,6 +478,7 @@ fun FeatureCard(
     subtitle: String,
     icon: androidx.compose.ui.graphics.vector.ImageVector
 ) {
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -438,10 +488,12 @@ fun FeatureCard(
         ),
         shape = RoundedCornerShape(16.dp)
     ) {
+
         Row(
             Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+
             Icon(
                 icon,
                 null,
@@ -452,11 +504,13 @@ fun FeatureCard(
             Spacer(Modifier.width(14.dp))
 
             Column {
+
                 Text(
                     title,
                     color = Color.White,
                     fontWeight = FontWeight.SemiBold
                 )
+
                 Text(
                     subtitle,
                     color = Color.LightGray,
