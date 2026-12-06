@@ -21,6 +21,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.random.Random
+import android.widget.Toast
+import com.google.firebase.auth.FirebaseAuth
 
 private val Navy = Color(0xFF101A2C)
 private val Panel = Color(0xFF1B2940)
@@ -29,10 +31,30 @@ private val Cyan = Color(0xFF36C5D8)
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { DroidLinkHome() }
+
+        FirebaseAuth.getInstance()
+            .signInAnonymously()
+            .addOnCompleteListener(this) { task ->
+                if (task.isSuccessful) {
+                    Toast.makeText(
+                        this,
+                        "Login Firebase berhasil",
+                        Toast.LENGTH_LONG
+                    ).show()
+                } else {
+                    Toast.makeText(
+                        this,
+                        "Login gagal: ${task.exception?.message}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
+
+        setContent {
+            DroidLinkHome()
+        }
     }
 }
-
 @Composable
 fun DroidLinkHome() {
     var pairingCode by remember { mutableStateOf("") }
