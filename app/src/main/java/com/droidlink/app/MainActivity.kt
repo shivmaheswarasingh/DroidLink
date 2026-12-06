@@ -230,29 +230,49 @@ fun DroidLinkHome() {
                             Spacer(Modifier.height(12.dp))
 
                             Button(
-                                onClick = {
-                                    showResultDialog = true
-                                },
-                                enabled = enteredCode.length == 6,
-                                modifier = Modifier.fillMaxWidth(),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = Cyan,
-                                    contentColor = Navy
-                                )
-                            ) {
-                                Text("Hubungkan")
-                            }
+    onClick = {
+        val uid = FirebaseAuth.getInstance().currentUser?.uid
 
-                            Spacer(Modifier.height(8.dp))
+        if (uid == null) {
+            Toast.makeText(
+                context,
+                "Firebase belum login. Tunggu sebentar lalu coba lagi.",
+                Toast.LENGTH_LONG
+            ).show()
+        } else {
+            val newCode = Random.nextInt(100000, 1000000).toString()
+            pairingCode = newCode
 
-                            Text(
-                                "Koneksi jarak jauh memerlukan server.",
-                                color = Color.LightGray,
-                                fontSize = 12.sp
-                            )
-                        }
-                    }
+            database.child("devices")
+                .child(uid)
+                .child("pairingCode")
+                .setValue(newCode)
+                .addOnSuccessListener {
+                    Toast.makeText(
+                        context,
+                        "Kode berhasil disimpan",
+                        Toast.LENGTH_SHORT
+                    ).show()
+
+                    showGeneratedDialog = true
                 }
+                .addOnFailureListener { error ->
+                    Toast.makeText(
+                        context,
+                        "Gagal: ${error.message}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+        }
+    },
+    modifier = Modifier.fillMaxWidth(),
+    colors = ButtonDefaults.buttonColors(
+        containerColor = Cyan,
+        contentColor = Navy
+    )
+) {
+    Text("Buat Kode Pairing")
+}
 
                 item {
                     FeatureCard(
