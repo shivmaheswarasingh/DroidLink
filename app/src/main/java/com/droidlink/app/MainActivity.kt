@@ -27,7 +27,11 @@ import com.google.firebase.auth.FirebaseAuth
 private val Navy = Color(0xFF101A2C)
 private val Panel = Color(0xFF1B2940)
 private val Cyan = Color(0xFF36C5D8)
-
+private val database by lazy {
+    com.google.firebase.database.FirebaseDatabase
+        .getInstance()
+        .reference
+}
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
