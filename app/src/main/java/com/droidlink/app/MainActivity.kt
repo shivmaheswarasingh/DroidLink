@@ -148,12 +148,30 @@ fun DroidLinkHome() {
 
                             Button(
                                 onClick = {
-                                    pairingCode = Random.nextInt(
-                                        100000,
-                                        1000000
-                                    ).toString()
-                                    showGeneratedDialog = true
-                                },
+    val uid = FirebaseAuth.getInstance().currentUser?.uid
+
+    if (uid != null) {
+        pairingCode = Random.nextInt(
+            100000,
+            1000000
+        ).toString()
+
+        database.child("devices")
+            .child(uid)
+            .child("pairingCode")
+            .setValue(pairingCode)
+            .addOnSuccessListener {
+                showGeneratedDialog = true
+            }
+            .addOnFailureListener {
+                Toast.makeText(
+                    androidx.compose.ui.platform.LocalContext.current,
+                    "Gagal menyimpan kode",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+    }
+},
                                 modifier = Modifier.fillMaxWidth(),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = Cyan,
