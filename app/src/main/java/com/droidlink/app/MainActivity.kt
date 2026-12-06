@@ -61,6 +61,7 @@ class MainActivity : ComponentActivity() {
 }
 @Composable
 fun DroidLinkHome() {
+    val context = androidx.compose.ui.platform.LocalContext.current
     var pairingCode by remember { mutableStateOf("") }
     var enteredCode by remember { mutableStateOf("") }
     var showGeneratedDialog by remember { mutableStateOf(false) }
@@ -165,10 +166,10 @@ fun DroidLinkHome() {
             }
             .addOnFailureListener {
                 Toast.makeText(
-                    androidx.compose.ui.platform.LocalContext.current,
-                    "Gagal menyimpan kode",
-                    Toast.LENGTH_SHORT
-                ).show()
+    context,
+    "Gagal menyimpan kode",
+    Toast.LENGTH_SHORT
+).show()
             }
     }
 },
